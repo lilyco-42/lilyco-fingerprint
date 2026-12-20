@@ -22,14 +22,37 @@ export function Local({ lang }: { lang: string }) {
     [rows, R] = useState<Row[]>([]),
     [busy, B] = useState(false),
     [error, E] = useState(false);
+  const [occupied, setOccupied] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let timer: number;
+    async function poll() {
+      try {
+        const value = await get<boolean>("probe/status");
+        if (active) setOccupied(value);
+      } catch {
+        if (active) setOccupied(false);
+      } finally {
+        if (active) timer = window.setTimeout(poll, 2500);
+      }
+    }
+    void poll();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
   const cancel = useRef(false);
   const name = (x: S["Target"]) => x.agent + " · " + (x.model ?? t.default);
   const reason = (code: number) =>
     (
-      ({ 429: t.busy, 502: t.cli, 504: t.timeout, 422: t.invalid }) as Record<
-        number,
-        string
-      >
+      ({
+        429: t.busy,
+        503: t.scorer,
+        502: t.cli,
+        504: t.timeout,
+        422: t.invalid,
+      }) as Record<number, string>
     )[code] ?? t.fail;
   async function refresh() {
     B(true);
@@ -146,7 +169,7 @@ export function Local({ lang }: { lang: string }) {
               }
             />
           </label>
-          <Button disabled={busy || !count} onClick={run}>
+          <Button disabled={busy || occupied || !count} onClick={run}>
             {t.run} · {count}
           </Button>
           {busy && (
@@ -160,6 +183,7 @@ export function Local({ lang }: { lang: string }) {
             </>
           )}
         </footer>
+        {occupied && !busy && <p role="status">{t.occupied}</p>}
         {error && <strong role="alert">{t.fail}</strong>}
         <div aria-live="polite">
           {rows.map(({ target, data, error }, i) => (

@@ -48,6 +48,19 @@ with tempfile.TemporaryDirectory() as tmp:
             row=call('probe',choice['target'])
             assert row['report']['numbers']==300 and row['saved']
         assert len(call('history'))==2
+        from concurrent.futures import ThreadPoolExecutor
+        (d/'claude').write_text('#!/bin/sh\nexec /bin/sleep 3\n')
+        with ThreadPoolExecutor(1) as pool:
+            slow=pool.submit(call,'probe',{'agent':'Claude'},504)
+            for _ in range(50):
+                if call('probe/status'):
+                    break
+                time.sleep(.01)
+            else:
+                raise RuntimeError('probe never busy')
+            call('probe',{'agent':'Codex'},429)
+            slow.result()
+            assert call('probe/status') is False
         for command,code in [('exit 2',502),('exec /bin/sleep 3',504),('echo invalid',422)]:
             (d/'claude').write_text('#!/bin/sh\n'+command+'\n')
             call('probe',{'agent':'Claude'},code)

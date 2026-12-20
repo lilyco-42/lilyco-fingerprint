@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/probe/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["occupied"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/score": {
         parameters: {
             query?: never;
@@ -237,7 +253,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Busy */
+            /** @description Not started: probe in progress */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -251,12 +267,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Scorer busy after CLI call */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Timeout */
             504: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    occupied: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": boolean;
+                };
             };
         };
     };
@@ -288,8 +330,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Busy */
-            429: {
+            /** @description Scorer busy */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

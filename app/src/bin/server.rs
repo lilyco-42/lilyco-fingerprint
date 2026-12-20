@@ -14,13 +14,15 @@ async fn task() -> Result<Json<Task>, StatusCode> {
         .map(Json)
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
-#[utoipa::path(post,path="/score",request_body=Sample,responses((status=200,body=Report),(status=422,description="Invalid sample"),(status=429,description="Busy")))]
+#[utoipa::path(post,path="/score",request_body=Sample,responses((status=200,body=Report),(status=422,description="Invalid sample"),(status=503,description="Scorer busy")))]
 async fn score(
     State(pool): State<Pool>,
     Json(sample): Json<Sample>,
 ) -> Result<Json<Report>, StatusCode> {
     tokio::task::spawn_blocking(move || {
-        let engine = pool.try_lock().map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+        let engine = pool
+            .try_lock()
+            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
         engine.score(sample).map(Json).map_err(|e| match e {
             Error::Sample => StatusCode::UNPROCESSABLE_ENTITY,
             _ => StatusCode::INTERNAL_SERVER_ERROR,
@@ -74,8 +76,13 @@ struct ResultRow {
     ms: i64,
     saved: bool,
 }
+#[utoipa::path(get,path="/probe/status",responses((status=200,body=bool)))]
+async fn occupied(h: HeaderMap) -> Result<Json<bool>, StatusCode> {
+    local(&h)?;
+    Ok(Json(GATE.available_permits() == 0))
+}
 static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
-#[utoipa::path(post,path="/probe",request_body=Target,responses((status=200,body=ResultRow),(status=429,description="Busy"),(status=422,description="Invalid target or sample"),(status=502,description="CLI failed"),(status=504,description="Timeout")))]
+#[utoipa::path(post,path="/probe",request_body=Target,responses((status=200,body=ResultRow),(status=429,description="Not started: probe in progress"),(status=503,description="Scorer busy after CLI call"),(status=422,description="Invalid target or sample"),(status=502,description="CLI failed"),(status=504,description="Timeout")))]
 async fn probe(
     state: State<Pool>,
     Extension(Limits(p, max)): Extension<Limits>,
@@ -122,7 +129,7 @@ async fn probe(
 }
 #[derive(OpenApi)]
 #[openapi(
-    paths(task, score, agents, history, probe),
+    paths(task, score, agents, history, probe, occupied),
     components(schemas(
         Target, Agent, Choice, Catalog, Entry, ResultRow, Sample, Task, Report, Match
     ))
@@ -141,6 +148,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/score", post(score))
         .route("/openapi.json", get(async || Json(Api::openapi())))
         .route("/agents", get(agents))
+        .route("/probe/status", get(occupied))
         .route("/probe", post(probe))
         .route("/history", get(history))
         .layer(Extension(Limits(p, cfg.max_bytes)))
