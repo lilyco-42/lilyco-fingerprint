@@ -1,3 +1,4 @@
+import {Local} from "./Local";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { RadialFillButton as Button } from "@lyco-team/lilyco-ui";
@@ -65,7 +66,7 @@ function App() {
         </select>
       </header>
       <h1>{t.title}</h1>
-      <p>{t.summary}</p>
+      <Local lang={lang}/>
       <div className="grid">
         <section>
           <h2>01　{t.prompt}</h2>
