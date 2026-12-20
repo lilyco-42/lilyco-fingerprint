@@ -246,6 +246,27 @@ export interface operations {
                     "application/json": components["schemas"]["ResultRow"];
                 };
             };
+            /** @description CLI authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown model */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Invalid target or sample */
             422: {
                 headers: {

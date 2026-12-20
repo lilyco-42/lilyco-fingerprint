@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
             call('probe',{'agent':'Codex'},429)
             slow.result()
             assert call('probe/status') is False
-        for command,code in [('exit 2',502),('exec /bin/sleep 3',504),('echo invalid',422)]:
+        for command,code in [("echo 'flagged for possible cybersecurity risk' >&2; exit 1",403),("echo '401 Unauthorized' >&2; exit 1",401),("echo model_not_found >&2; exit 1",404),('exit 2',502),('exec /bin/sleep 3',504),('echo invalid',422)]:
             (d/'claude').write_text('#!/bin/sh\n'+command+'\n')
             call('probe',{'agent':'Claude'},code)
         assert [e['outcome'] for e in call('history')]==['E422','E504']

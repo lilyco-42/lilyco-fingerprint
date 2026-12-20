@@ -141,12 +141,48 @@ pub fn discover(p: Policy) -> Catalog {
 pub enum Failure {
     #[error("E_TARGET")]
     Target,
+    #[error("E_POLICY")]
+    Policy,
+    #[error("E_LOGIN")]
+    Login,
+    #[error("E_MODEL")]
+    Model,
     #[error("E_CLI")]
     Cli,
     #[error("E_TIMEOUT")]
     Timeout,
     #[error("E_OUTPUT")]
     Output,
+}
+fn classify(bytes: &[u8]) -> Failure {
+    let text = String::from_utf8_lossy(bytes).to_ascii_lowercase();
+    if text.contains("flagged for possible cybersecurity risk")
+        || text.contains("content_policy_violation")
+    {
+        Failure::Policy
+    } else if text.contains("not logged in")
+        || text.contains("invalid_api_key")
+        || text.contains("401 unauthorized")
+    {
+        Failure::Login
+    } else if text.contains("model_not_found") || text.contains("unknown model") {
+        Failure::Model
+    } else {
+        Failure::Cli
+    }
+}
+async fn diagnostic(mut pipe: tokio::process::ChildStderr, max: usize) -> Result<Failure, Failure> {
+    let mut tail = Vec::new();
+    let mut chunk = [0; 4096];
+    loop {
+        let n = pipe.read(&mut chunk).await.map_err(|_| Failure::Cli)?;
+        if n == 0 {
+            break;
+        }
+        tail.extend_from_slice(&chunk[..n]);
+        tail.drain(..tail.len().saturating_sub(max));
+    }
+    Ok(classify(&tail))
 }
 async fn execute(
     mut cmd: Command,
@@ -158,7 +194,7 @@ async fn execute(
         .current_dir(dir)
         .kill_on_drop(true)
         .stdin(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .stdout(if agent == Agent::Codex {
             Stdio::null()
         } else {
@@ -168,17 +204,22 @@ async fn execute(
         .map_err(|_| Failure::Cli)?;
     let mut buf = Vec::new();
     let limit = (max as u64).saturating_add(1);
-    if let Some(pipe) = child.stdout.take() {
-        pipe.take(limit)
-            .read_to_end(&mut buf)
-            .await
-            .map_err(|_| Failure::Output)?;
-        if buf.len() > max {
-            return Err(Failure::Output);
+    let stderr = child.stderr.take().ok_or(Failure::Cli)?;
+    let completion = async {
+        if let Some(pipe) = child.stdout.take() {
+            pipe.take(limit)
+                .read_to_end(&mut buf)
+                .await
+                .map_err(|_| Failure::Output)?;
+            if buf.len() > max {
+                return Err(Failure::Output);
+            }
         }
-    }
-    if !child.wait().await.map_err(|_| Failure::Cli)?.success() {
-        return Err(Failure::Cli);
+        child.wait().await.map_err(|_| Failure::Cli)
+    };
+    let (status, reason) = tokio::try_join!(completion, diagnostic(stderr, max))?;
+    if !status.success() {
+        return Err(reason);
     }
     if agent == Agent::Codex {
         let f = tokio::fs::File::open(dir.join("answer"))

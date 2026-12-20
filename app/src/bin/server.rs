@@ -82,7 +82,7 @@ async fn occupied(h: HeaderMap) -> Result<Json<bool>, StatusCode> {
     Ok(Json(GATE.available_permits() == 0))
 }
 static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
-#[utoipa::path(post,path="/probe",request_body=Target,responses((status=200,body=ResultRow),(status=429,description="Not started: probe in progress"),(status=503,description="Scorer busy after CLI call"),(status=422,description="Invalid target or sample"),(status=502,description="CLI failed"),(status=504,description="Timeout")))]
+#[utoipa::path(post,path="/probe",request_body=Target,responses((status=200,body=ResultRow),(status=429,description="Not started: probe in progress"),(status=503,description="Scorer busy after CLI call"),(status=422,description="Invalid target or sample"),(status=401,description="CLI authentication"),(status=403,description="Request rejected"),(status=404,description="Unknown model"),(status=502,description="CLI failed"),(status=504,description="Timeout")))]
 async fn probe(
     state: State<Pool>,
     Extension(Limits(p, max)): Extension<Limits>,
@@ -107,6 +107,9 @@ async fn probe(
     let task = challenge().map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let result = match sample(&target, task, p, max).await {
         Ok(s) => score(state, Json(s)).await.map(|Json(v)| v),
+        Err(Failure::Policy) => Err(StatusCode::FORBIDDEN),
+        Err(Failure::Login) => Err(StatusCode::UNAUTHORIZED),
+        Err(Failure::Model) => Err(StatusCode::NOT_FOUND),
         Err(Failure::Timeout) => Err(StatusCode::GATEWAY_TIMEOUT),
         Err(Failure::Output) => Err(StatusCode::UNPROCESSABLE_ENTITY),
         Err(_) => Err(StatusCode::BAD_GATEWAY),

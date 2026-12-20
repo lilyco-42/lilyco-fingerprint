@@ -49,6 +49,9 @@ export function Local({ lang }: { lang: string }) {
       ({
         429: t.busy,
         503: t.scorer,
+        401: t.login,
+        403: t.policy,
+        404: t.model,
         502: t.cli,
         504: t.timeout,
         422: t.invalid,
@@ -222,7 +225,12 @@ export function Local({ lang }: { lang: string }) {
                   {new Date(e.at * 1000).toLocaleString(lang || undefined)}
                 </span>
                 <b>
-                  {e.outcome === "?" ? t.weak : e.outcome} · {e.ms} ms
+                  {e.outcome === "?"
+                    ? t.weak
+                    : /^E[0-9]{3}$/.test(e.outcome)
+                      ? e.outcome + " · " + reason(Number(e.outcome.slice(1)))
+                      : e.outcome}{" "}
+                  · {e.ms} ms
                 </b>
               </div>
             ))}

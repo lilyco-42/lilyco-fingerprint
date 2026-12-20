@@ -7,3 +7,4 @@ POST /probe takes a discovered Target and generates its own challenge. Browser b
 
 Linux: sh prepare.sh, cargo build --bin server, python3 docs/check_agents.py. This uses stand-in executables, real detector and SQLite, no paid calls. For a live check select one default, one round and confirm charges in the UI.
 GET /probe/status reports CLI occupancy. HTTP 429 rejects a concurrent probe before CLI invocation. HTTP 503 means the scoring lock was busy; a probe may already have incurred costs. Neither retries automatically.
+CLI failures: drain stderr concurrently, classify a bounded in-memory tail only on nonzero exit. Never persist raw output. Recognized authentication, rejection and unknown-model diagnostics map to 401/403/404. Historical 502 records remain unclassified.
