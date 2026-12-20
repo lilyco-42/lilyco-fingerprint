@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@lyco-team/lilyco-ui": "file:../../lilyco-ui/web",
+    "react": "19",
+    "react-dom": "19",
+    "vite": "7",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "typescript": "5",
+    "smol-toml": "1",
+    "openapi-typescript": "7"
+  }
+}
