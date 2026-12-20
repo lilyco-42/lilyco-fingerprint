@@ -1,0 +1,119 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#172937, #ecf6ff);
+  --line: light-dark(#d4e0e6, #314254);
+  --paper: light-dark(white, #192632);
+  --accent: light-dark(#006e62, #70e3cf);
+}
+body {
+  background: light-dark(#eff4f6, #101820);
+  color: var(--ink);
+  font: 16px/1.55 system-ui;
+}
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 4vw 4vw calc(40px + env(safe-area-inset-bottom));
+}
+header,
+footer,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header b,
+.row b {
+  color: var(--accent);
+  letter-spacing: 0.07em;
+}
+h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  letter-spacing: -0.04em;
+  margin: 28px 0 0;
+}
+p,
+small {
+  opacity: 0.78;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+  margin-top: 26px;
+}
+section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 2vw, 30px);
+  border-radius: 22px;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+footer {
+  margin-bottom: 26px;
+}
+textarea,
+button,
+select {
+  font-size: 16px;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  border-radius: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+textarea {
+  width: 100%;
+  height: 145px;
+  resize: vertical;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+}
+strong,
+[role="alert"] {
+  color: light-dark(#95541b, #ffc580);
+}
+.row {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+  font-variant-numeric: tabular-nums;
+}
+article {
+  animation: show 0.25s ease-out;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 740px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.local .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px;max-height:260px;overflow-y:auto;margin:14px 0}
+.local label,.local summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.local .choices label{padding:6px;border:1px solid var(--line);border-radius:12px}
+.local label:has(:checked){border-color:var(--accent)}
+.local small{display:block}
+.local input{font-size:16px;accent-color:var(--accent)}
+.local input[type=number]{min-height:44px;width:62px}
+.local article{margin:16px 0}
+.local article+.local article{border-top:1px solid var(--line)}

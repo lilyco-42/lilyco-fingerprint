@@ -1,0 +1,4 @@
+timeout_secs=120
+cache_bytes=4194304
+retention=100
+max_rounds=3

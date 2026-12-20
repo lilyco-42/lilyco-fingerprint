@@ -1,0 +1,10 @@
+# Local agents
+Goal: compare CLI replies without copying login secrets. Run from repo root as in design.md. System SQLite development libraries required. The manual scorer is unchanged. Keep both listeners private; this is a single-user tool, not an authenticated gateway.
+
+Discovery (GET /agents) reads only Codex model IDs from models_cache.json and threads.model from state_5.sqlite in CODEX_HOME or ~/.codex. Missing sources show warnings. Historical models may belong to a different provider. Both CLI default entries defer selection to the installed CLI. Do not interpret a default label or a candidate score as a verified identity.
+
+POST /probe takes a discovered Target and generates its own challenge. Browser batches run sequentially, stop on error or after the current round on cancellation. agents.toml sets UI rounds, input cache cap, timeout and history retention. Each call can cost money. The CLI inherits local account settings; hooks, tools, logging and routing depend on the installed client. Use trusted local configs only. The server uses temporary working directories and reads only Codex's answer file or Claude's stdout. It does not store reply text. GET /history lists summaries from data/agents.sqlite (WAL); ? means insufficient evidence. All three routes require X-Lilyco: local and a loopback host; this does not authenticate local processes.
+
+Linux: sh prepare.sh, cargo build --bin server, python3 docs/check_agents.py. This uses stand-in executables, real detector and SQLite, no paid calls. For a live check select one default, one round and confirm charges in the UI.
+GET /probe/status reports CLI occupancy. HTTP 429 rejects a concurrent probe before CLI invocation. HTTP 503 means the scoring lock was busy; a probe may already have incurred costs. Neither retries automatically.
+CLI failures: drain stderr concurrently, classify a bounded in-memory tail only on nonzero exit. Never persist raw output. Recognized authentication, rejection and unknown-model diagnostics map to 401/403/404. Historical 502 records remain unclassified.
