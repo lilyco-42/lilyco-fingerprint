@@ -1,4 +1,6 @@
-import {Local} from "./Local";
+import { useControls } from "./Controls";
+const pages = import.meta.env.MODE === "pages";
+import { Local } from "./Local";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { RadialFillButton as Button } from "@lyco-team/lilyco-ui";
@@ -12,19 +14,29 @@ import type { components } from "./api";
 type S = components["schemas"];
 const dict = parse(labels) as Record<string, Record<string, string>>;
 function App() {
-  const [lang, L] = useState(""),
-    [task, T] = useState<S["Task"]>(),
+  const { lang, controls } = useControls();
+  const [task, T] = useState<S["Task"]>(),
     [text, X] = useState(""),
     [report, R] = useState<S["Report"]>(),
     [busy, B] = useState(false),
     [error, E] = useState(false),
     [copied, C] = useState(false);
-  const t = dict[lang || (navigator.language.startsWith("zh") ? "zh" : "en")];
+  const t = dict[lang];
   async function run(sample?: S["Sample"]) {
     B(true);
     E(false);
     C(false);
     try {
+      if (pages) {
+        const web = await import("./browser");
+        if (sample) R(await web.score(sample));
+        else {
+          T(web.challenge());
+          R(undefined);
+          X("");
+        }
+        return;
+      }
       const res = await fetch(
         sample ? "/api/score" : "/api/challenge",
         sample
@@ -55,18 +67,10 @@ function App() {
     <main>
       <header>
         <b>◍　LILYCO / FP</b>
-        <select
-          aria-label="Language"
-          value={lang}
-          onChange={(e) => L(e.target.value)}
-        >
-          <option value="">{t.auto}</option>
-          <option value="zh">中文</option>
-          <option value="en">English</option>
-        </select>
+        {controls}
       </header>
       <h1>{t.title}</h1>
-      <Local lang={lang}/>
+      {pages ? <p>{t.browser}</p> : <Local lang={lang} />}
       <div className="grid">
         <section>
           <h2>01　{t.prompt}</h2>
@@ -101,6 +105,7 @@ function App() {
             }}
           />
           <Button
+            data-primary=""
             disabled={!task || !text.trim() || busy}
             onClick={() => task && run({ text, expected: task.expected })}
           >

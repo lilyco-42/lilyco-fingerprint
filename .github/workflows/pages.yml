@@ -1,0 +1,48 @@
+name: Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile --registry https://registry.npmjs.org
+      - run: bun x tsc --noEmit --strict --skipLibCheck --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --types vite/client main.tsx
+      - run: bun x vite build --mode pages
+      - name: Prepare offline reference data
+        run: |
+          mkdir dist/bank
+          base=node_modules/lmfpd-data
+          cp "$base/bundle.json" dist/bank/unified_bank.json
+          cp "$base/LICENSE" dist/bank/LICENSE
+          cp node_modules/lmfpd-sdk/LICENSE dist/bank/SDK-LICENSE
+          cat "$base"/chunks/shared_detector.bin.615713c4b480d8a0.[01].zst | zstd -d > dist/bank/shared_detector.bin
+          echo 'fcb574e118f6ed1a5d60594284125d9fa9c69ff1dc286b7b94fd7bf162646fd2  dist/bank/shared_detector.bin' | sha256sum -c -
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

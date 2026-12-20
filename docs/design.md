@@ -9,7 +9,7 @@ Run from repository root:
 Use the actual count from the prompt instead of 300. Preparation needs npm, zstd and sha256sum. If the data files are missing or damaged, run preparation again.
 
 ## Web
-Keep a built lilyco-ui checkout beside this repository (web/dist-lib required). Start the Rust server first. In a second terminal:
+Bun installs Lilyco UI from npm. Start the Rust server first. In a second terminal:
     cd web
     bun install --frozen-lockfile
     bun x vite build

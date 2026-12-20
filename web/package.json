@@ -2,14 +2,16 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@lyco-team/lilyco-ui": "file:../../lilyco-ui/web",
-    "react": "19",
-    "react-dom": "19",
-    "vite": "7",
+    "@lyco-team/lilyco-ui": "0.6.0",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "typescript": "5",
+    "lmfpd-data": "0.0.1797620023779",
+    "lmfpd-sdk": "^0.3.0",
+    "openapi-typescript": "7",
+    "react": "19",
+    "react-dom": "19",
     "smol-toml": "1",
-    "openapi-typescript": "7"
+    "typescript": "5",
+    "vite": "7"
   }
 }
