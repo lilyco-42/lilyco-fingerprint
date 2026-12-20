@@ -108,12 +108,89 @@ article {
     grid-template-columns: 1fr;
   }
 }
-.local .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px;max-height:260px;overflow-y:auto;margin:14px 0}
-.local label,.local summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.local .choices label{padding:6px;border:1px solid var(--line);border-radius:12px}
-.local label:has(:checked){border-color:var(--accent)}
-.local small{display:block}
-.local input{font-size:16px;accent-color:var(--accent)}
-.local input[type=number]{min-height:44px;width:62px}
-.local article{margin:16px 0}
-.local article+.local article{border-top:1px solid var(--line)}
+.local .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 14px 0;
+}
+.local label,
+.local summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.local .choices label {
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.local label:has(:checked) {
+  border-color: var(--accent);
+}
+.local small {
+  display: block;
+}
+.local input {
+  font-size: 16px;
+  accent-color: var(--accent);
+}
+.local input[type="number"] {
+  min-height: 44px;
+  width: 62px;
+}
+.local article {
+  margin: 16px 0;
+}
+.local article + .local article {
+  border-top: 1px solid var(--line);
+}
+
+nav,
+nav label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+nav label {
+  font-size: 14px;
+}
+nav select {
+  padding: 6px;
+}
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  width: min(360px, 76vw);
+  padding: 18px;
+}
+dialog::backdrop {
+  background: #10253680;
+  backdrop-filter: blur(5px);
+}
+dialog[open] {
+  animation: show 0.18s ease-out;
+}
+dialog button {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+nav button:hover,
+dialog button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}

@@ -8,7 +8,16 @@ const proxy = {
   },
 };
 export default {
+  base: "./",
   server: { proxy },
   preview: { proxy },
-  resolve: { dedupe: ["react", "react-dom"] },
+  resolve: {
+    alias: [
+      {
+        find: /^node:(fs\/promises|path|os|crypto|util)$/,
+        replacement: new URL("./bankAdapter.ts", import.meta.url).pathname,
+      },
+    ],
+    dedupe: ["react", "react-dom"],
+  },
 };
